@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Friday, your personal AI assistant.">
+  <title>Friday — Your AI assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .composer .voice-button { background: transparent; border: 1px solid var(--line); color: var(--ink); font-size: 1rem; }
+    .composer .voice-button.listening { background: var(--orange); border-color: var(--orange); animation: pulse 1s infinite; }
+    .voice-controls { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 10px 2px 0; color: var(--muted); font: 500 .6rem var(--mono); }
+    .voice-controls button { border: 0; background: transparent; padding: 0; color: var(--lime); font: inherit; cursor: pointer; }
+    .voice-controls button[aria-pressed="false"] { color: var(--muted); }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(255, 115, 81, .18); } }
+    @media (max-width: 720px) { .voice-controls { align-items: flex-start; flex-direction: column; gap: 5px; } }
+  </style>
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <a class="logo" href="/">FRIDAY<span>•</span></a>
+      <div class="assistant-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      <div class="status"><span id="status-dot"></span><div><small>ASSISTANT STATUS</small><strong id="connection-status">Checking connection…</strong></div></div>
+      <div class="side-note"><small>FRIDAY / LOCAL AI</small><p>Your private desktop companion, now available in your browser.</p></div>
+    </aside>
+    <section class="chat-panel">
+      <header><div><p class="kicker">PERSONAL AI ASSISTANT</p><h1>Good to see you.</h1></div><button class="new-chat" id="new-chat" type="button">＋ New conversation</button></header>
+      <div class="conversation" id="conversation" aria-live="polite">
+        <article class="message friday-message"><span class="avatar">F</span><div><p>FRIDAY <time>NOW</time></p><div class="bubble">Hello. I’m Friday, your personal AI assistant. Ask me anything, or give me a command to get started.</div></div></article>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <button type="button" data-prompt="What is my system status?">System status</button>
+        <button type="button" data-prompt="What is the weather in Mumbai?">Weather in Mumbai</button>
+        <button type="button" data-prompt="Calculate 125 times 8">Calculate something</button>
+        <button type="button" data-prompt="Search for AI news">Search the web</button>
+      </div>
+      <form class="composer" id="chat-form"><label class="sr-only" for="message">Message Friday</label><input id="message" name="message" autocomplete="off" placeholder="Message Friday…" maxlength="2000"><button class="voice-button" id="voice-button" type="button" aria-label="Speak your message" title="Speak your message">🎙</button><button id="send-button" type="submit" aria-label="Send message">↑</button></form>
+      <div class="voice-controls"><button id="speech-toggle" type="button" aria-pressed="true">🔊 Voice replies: On</button><span id="voice-status" aria-live="polite">Tap the microphone to speak.</span></div>
+      <p class="privacy">Friday runs on your computer. Commands may open apps or browser pages.</p>
+    </section>
+  </main>
+  <template id="message-template"><article class="message"><span class="avatar"></span><div><p><span class="speaker"></span> <time>NOW</time></p><div class="bubble"></div></div></article></template>
+  <script src="script.js"></script>
+</body>
+</html>
