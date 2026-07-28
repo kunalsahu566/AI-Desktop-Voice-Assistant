@@ -1,3 +1,4 @@
+
 import speech_recognition as sr
 
 recognizer = sr.Recognizer()
@@ -24,7 +25,7 @@ def listen(timeout=5, phrase_time_limit=8, calibrate=False):
             return None
 
     try:
-        text = recognizer.recognize_google(audio)
+        text = recognizer.recognize_google(audio)  # type: ignore
         print(f"[Heard]: {text}")
         return text
     except sr.UnknownValueError:

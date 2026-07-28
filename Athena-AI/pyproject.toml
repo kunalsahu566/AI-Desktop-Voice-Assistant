@@ -1,0 +1,9 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "athena-ai"
+version = "0.1.0"
+description = "Athena AI Desktop Voice Assistant"
+dependencies = []

@@ -117,15 +117,20 @@ def _reply_to_command(heard_text, message_callback=None, speak_response=True):
 
     if response == "__EXIT__":
         response = "Going back to sleep. Say hello Friday when you need me."
-        _publish(message_callback, "Friday", response)
-        if speak_response:
-            speak(response)
-        return False
+        return _extracted_from__reply_to_command_9(
+            message_callback, response, speak_response, False
+        )
+    return _extracted_from__reply_to_command_9(
+        message_callback, response, speak_response, True
+    )
 
+
+# TODO Rename this here and in `_reply_to_command`
+def _extracted_from__reply_to_command_9(message_callback, response, speak_response, arg3):
     _publish(message_callback, "Friday", response)
     if speak_response:
         speak(response)
-    return True
+    return arg3
 
 
 def process_command(command, status_callback=None, message_callback=None):

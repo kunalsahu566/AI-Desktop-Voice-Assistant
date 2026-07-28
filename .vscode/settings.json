@@ -1,4 +1,10 @@
 {
     "python-envs.defaultEnvManager": "ms-python.python:system",
-    "wolf.disableHotModeWarning": true
+    "wolf.disableHotModeWarning": true,
+    "python.analysis.extraPaths": [
+        "./Athena-AI"
+    ],
+    "python.autoComplete.extraPaths": [
+        "./Athena-AI"
+    ]
 }
