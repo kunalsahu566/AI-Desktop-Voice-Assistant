@@ -25,14 +25,41 @@ load_plugins(plugin_commands)
 
 def handle_open_app(app_name):
     """
-    Opens a macOS application by name using the 'open' command.
-    Works for anything in /Applications — Chrome, Calculator, VS Code, etc.
+    Opens an application by name across Windows, macOS, and Linux.
     """
+    if not app_name:
+        return "Please specify an application to open."
+
     try:
-        subprocess.run(["open", "-a", app_name], check=True)
-        return f"Opening {app_name}."
-    except subprocess.CalledProcessError:
-        return f"I couldn't find an app called {app_name}. Please check the name and try again."
+        if sys.platform == "win32":
+            # App aliases mapping on Windows
+            win_apps = {
+                "chrome": "chrome",
+                "google chrome": "chrome",
+                "calculator": "calc",
+                "calc": "calc",
+                "notepad": "notepad",
+                "vscode": "code",
+                "vs code": "code",
+                "code": "code",
+                "edge": "msedge",
+                "explorer": "explorer",
+                "file explorer": "explorer",
+            }
+            target = win_apps.get(app_name.lower().strip(), app_name)
+            try:
+                os.startfile(target)
+            except Exception:
+                subprocess.run(["cmd", "/c", "start", "", target], shell=True, check=True)
+            return f"Opening {app_name}."
+        elif sys.platform == "darwin":
+            subprocess.run(["open", "-a", app_name], check=True)
+            return f"Opening {app_name}."
+        else:
+            subprocess.run(["xdg-open", app_name], check=True)
+            return f"Opening {app_name}."
+    except Exception:
+        return f"I couldn't find or open an app called {app_name}. Please check the name and try again."
 
 
 def handle_system_status():
@@ -40,17 +67,19 @@ def handle_system_status():
     Reads real CPU, RAM, and battery info using psutil and
     formats it into a sentence natural to speak out loud.
     """
-    cpu_percent = psutil.cpu_percent(interval=1)
+    cpu_percent = round(psutil.cpu_percent(interval=0.2))
     ram = psutil.virtual_memory()
-    ram_percent = ram.percent
+    ram_percent = round(ram.percent)
+    ram_used_gb = round((ram.total - ram.available) / (1024 ** 3), 1)
+    ram_total_gb = round(ram.total / (1024 ** 3), 1)
 
-    response = f"CPU usage is at {cpu_percent} percent, and RAM usage is at {ram_percent} percent."
+    response = f"CPU usage is currently at {cpu_percent} percent, and RAM usage is at {ram_percent} percent, using {ram_used_gb} GB out of {ram_total_gb} GB total RAM."
 
     battery = psutil.sensors_battery()
     if battery is not None:
         battery_percent = round(battery.percent)
-        charging_status = "charging" if battery.power_plugged else "not charging"
-        response += f" Battery is at {battery_percent} percent and {charging_status}."
+        charging_status = "charging" if battery.power_plugged else "discharging"
+        response += f" Battery level is at {battery_percent} percent and currently {charging_status}."
 
     return response
 
@@ -71,7 +100,7 @@ def handle_weather(city):
     return get_weather(city)
 
 
-def route_command(command_name, extra_data):
+def route_command(command_name, extra_data, model_name=None):
     """
     Takes the parsed command and dispatches to the right handler.
     Returns the text response to be spoken.
@@ -91,7 +120,7 @@ def route_command(command_name, extra_data):
     else:
         # "unknown" commands fall through to the LLM —
         # extra_data holds the original spoken text in this case
-        reply = ask_llm(extra_data, memory.get())
+        reply = ask_llm(extra_data, memory.get(), model_name=model_name)
         memory.add("user", extra_data)
         memory.add("assistant", reply)
         return reply

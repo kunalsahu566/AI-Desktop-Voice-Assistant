@@ -1,11 +1,12 @@
+import re
+
+
 def parse_command(text):
     """
-    Takes raw text from speech-to-text and decides which action to trigger.
+    Takes raw text from speech-to-text or user input and decides which action to trigger.
     Returns a tuple: (command_name, extra_data)
-    command_name is a string the router uses to pick a handler.
-    extra_data holds any extra info that handler might need (e.g. app name).
-    Returns ("unknown", text) if nothing matches, so callers can decide
-    what to do with unrecognized input instead of crashing.
+    If no explicit action is matched, returns ("unknown", text) so the LLM processes
+    the request intelligently.
     """
     if not text:
         return ("unknown", None)
@@ -13,38 +14,45 @@ def parse_command(text):
     text = text.lower().strip()
 
     # --- Open app ---
-    if "open" in text:
-        # crude extraction: whatever comes after "open "
-        app_name = text.split("open", 1)[1].strip()
-        return ("open_app", app_name)
+    if text.startswith("open ") or text.startswith("launch "):
+        app_name = text.split(" ", 1)[1].strip()
+        if app_name and len(app_name) < 30 and not app_name.startswith("to "):
+            return ("open_app", app_name)
 
     # --- System status ---
-    if "cpu" in text or "battery" in text or "system status" in text or "ram" in text:
+    system_status_phrases = [
+        "system status", "system health", "cpu usage", "ram usage",
+        "battery status", "battery level", "check cpu", "check ram",
+        "memory usage", "hardware status", "what is my cpu usage",
+        "what is my battery level", "check system"
+    ]
+    if any(phrase in text for phrase in system_status_phrases) or text in ["status", "system"]:
         return ("system_status", None)
 
     # --- Web search ---
-    if "search" in text or "google" in text:
-        # crude extraction: whatever comes after "search" or "google"
-        for keyword in ["search for", "search", "google"]:
-            if keyword in text:
-                query = text.split(keyword, 1)[1].strip()
+    if text.startswith("search for ") or text.startswith("search the web for ") or text.startswith("google "):
+        for prefix in ["search the web for ", "search for ", "google "]:
+            if text.startswith(prefix):
+                query = text[len(prefix):].strip()
                 return ("web_search", query)
+    elif text.startswith("search ") and not any(term in text for term in ["search algorithm", "search engine", "search pattern"]):
+        query = text[len("search "):].strip()
+        if query:
+            return ("web_search", query)
 
-    # --- Calculator ---
-    if "calculate" in text or "plus" in text or "minus" in text or "times" in text:
-        return ("calculate", text)
+    # --- Calculator / Math ---
+    if text.startswith("calculate "):
+        return ("calculate", text[len("calculate "):].strip())
 
     # --- Weather ---
-    if "weather" in text:
-        # crude extraction: whatever comes after "weather in/for/of", or bare "weather"
-        for keyword in ["weather in", "weather for", "weather of", "weather"]:
-            if keyword in text:
-                city = text.split(keyword, 1)[1].strip()
-                # strip any leftover leading preposition the keyword match missed
-                for leftover in ["in ", "for ", "of "]:
-                    if city.startswith(leftover):
-                        city = city[len(leftover):].strip()
-                return ("weather", city)
+    weather_keywords = ["weather in ", "weather for ", "weather of ", "what is the weather", "current weather", "how is the weather"]
+    if any(kw in text for kw in weather_keywords) or text == "weather":
+        city = ""
+        for kw in ["weather in ", "weather for ", "weather of "]:
+            if kw in text:
+                city = text.split(kw, 1)[1].strip()
+                break
+        return ("weather", city)
 
     # --- Exit ---
     if (
@@ -56,22 +64,22 @@ def parse_command(text):
     ):
         return ("exit", None)
 
-    # --- Nothing matched ---
+    # --- Fall through to LLM for intelligent AI responses ---
     return ("unknown", text)
 
 
 if __name__ == "__main__":
-    # Quick manual test — no mic needed, just typed strings
     test_inputs = [
         "open chrome",
         "what's my cpu usage",
         "search for python tutorials",
         "google best pizza recipe",
         "calculate 5 plus 3",
-        "weather of London",
-        "weather in Mumbai",
-        "goodbye",
-        "asdkjfh nonsense",
+        "weather in London",
+        "what is a cpu",
+        "how does solar energy work",
+        "goodbye"
     ]
     for t in test_inputs:
         print(f"Input: {t!r} -> {parse_command(t)}")
+
