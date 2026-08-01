@@ -50,7 +50,7 @@ def handle_open_app(app_name):
             try:
                 os.startfile(target)
             except Exception:
-                subprocess.run(["cmd", "/c", "start", "", target], shell=True, check=True)
+                subprocess.run(["cmd", "/c", "start", "", target], shell=False, check=True)
             return f"Opening {app_name}."
         elif sys.platform == "darwin":
             subprocess.run(["open", "-a", app_name], check=True)
